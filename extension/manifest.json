@@ -1,0 +1,20 @@
+{
+  "manifest_version": 3,
+  "name": "Tab Dedupe",
+  "version": "1.0.0",
+  "description": "Opens a link from another app in the tab that already shows the page, instead of a duplicate tab.",
+  "permissions": [
+    "tabs"
+  ],
+  "background": {
+    "service_worker": "sw.js",
+    "type": "module"
+  },
+  "icons": {
+    "16": "icons/16.png",
+    "48": "icons/48.png",
+    "128": "icons/128.png"
+  },
+  "minimum_chrome_version": "120",
+  "homepage_url": "https://github.com/reinsch82/tab-dedupe"
+}
