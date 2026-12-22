@@ -90,7 +90,7 @@ No build step and no dependencies.
 - `extension/manifest.json`: Manifest V3, a service worker, the `tabs` permission.
 - `extension/urls.mjs`: the rules, as pure functions.
 - `extension/sw.js`: the service worker; applies the rules to `chrome.tabs` events.
-- `test/urls.test.mjs`: tests of the rules. Run `node --test test/`.
+- `test/urls.test.mjs`: tests of the rules. Run `node --test`.
 - `harness/`: runs the extension in a throwaway Chrome profile on macOS, over the DevTools pipe.
   `node harness/verify.mjs` checks what the extension does (links from outside, clicks within
   Chrome, redirects, a second window, GitHub links, files); `node harness/probe.mjs` prints what
