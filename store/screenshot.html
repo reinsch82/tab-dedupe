@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Tab Dedupe</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1280px; height: 800px; overflow: hidden; }
+  body {
+    font-family: -apple-system, "Helvetica Neue", Arial, sans-serif;
+    background: linear-gradient(135deg, #eef3fd 0%, #dbe6fb 100%);
+    color: #1c2333; position: relative;
+  }
+  .head { position: absolute; left: 48px; top: 40px; display: flex; align-items: center; gap: 20px; }
+  .head img { width: 72px; height: 72px; }
+  .head h1 { font-size: 38px; font-weight: 700; letter-spacing: -0.5px; }
+  .head p { font-size: 20px; color: #4a5672; margin-top: 4px; }
+
+  .win {
+    position: absolute; top: 168px; height: 584px; background: #fff; border-radius: 12px;
+    box-shadow: 0 18px 48px rgba(28, 52, 110, .22), 0 0 0 1px rgba(28, 52, 110, .08);
+    overflow: hidden;
+  }
+  .bar { height: 40px; background: #e9edf5; display: flex; align-items: center; padding: 0 14px; gap: 8px; }
+  .dot { width: 12px; height: 12px; border-radius: 50%; }
+  .bar .t { margin-left: 10px; font-size: 14px; font-weight: 600; color: #4a5672; }
+
+  /* chat */
+  #chat { left: 48px; width: 420px; }
+  .chan { padding: 14px 20px; border-bottom: 1px solid #e6e9f0; font-weight: 700; font-size: 17px; }
+  .msg { display: flex; gap: 12px; padding: 16px 20px 0; }
+  .av { width: 38px; height: 38px; border-radius: 8px; flex: none; color: #fff; font-weight: 700;
+        display: flex; align-items: center; justify-content: center; font-size: 16px; }
+  .msg b { font-size: 15px; }
+  .msg time { font-size: 12px; color: #8791a8; margin-left: 6px; }
+  .msg p { font-size: 15px; line-height: 1.45; margin-top: 3px; color: #2a3247; }
+  .link { display: inline-block; margin-top: 6px; padding: 6px 10px; border-radius: 8px;
+          background: #e8f0fe; color: #1a5fd6; font-size: 14px; font-weight: 600;
+          box-shadow: 0 0 0 2px #2f6fe4; }
+  .compose { position: absolute; left: 20px; right: 20px; bottom: 20px; height: 46px; border: 1px solid #d3d9e6;
+             border-radius: 10px; padding: 13px 14px; color: #9aa3b8; font-size: 15px; }
+
+  /* browser */
+  #browser { left: 520px; width: 712px; }
+  .tabs { height: 44px; background: #dfe5f0; display: flex; align-items: flex-end; padding: 0 12px; gap: 4px; }
+  .tabs .dots { display: flex; gap: 8px; align-self: center; margin-right: 12px; }
+  .tab { height: 34px; width: 178px; border-radius: 10px 10px 0 0; padding: 9px 12px; font-size: 13px;
+         color: #56617c; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tab.on { background: #fff; color: #1c2333; font-weight: 600; box-shadow: 0 -2px 0 #2f6fe4 inset; }
+  .tab.gone { width: 150px; border: 2px dashed #c2485a; border-bottom: 0; color: #c2485a;
+              text-decoration: line-through; background: rgba(194, 72, 90, .07); padding-top: 7px; }
+  .url { height: 44px; display: flex; align-items: center; padding: 0 14px; border-bottom: 1px solid #e6e9f0; }
+  .url div { flex: 1; height: 30px; border-radius: 15px; background: #f0f3f9; padding: 7px 16px;
+             font-size: 13px; color: #3b4560; }
+  .page { padding: 28px 36px; }
+  .crumb { font-size: 14px; color: #6b7690; }
+  .page h2 { font-size: 26px; font-weight: 600; margin-top: 8px; }
+  .page h2 span { color: #8791a8; font-weight: 400; }
+  .state { display: inline-block; margin-top: 12px; background: #1f8f4e; color: #fff; font-size: 13px;
+           font-weight: 600; padding: 5px 12px; border-radius: 14px; }
+  .meta { display: inline-block; font-size: 14px; color: #6b7690; margin-left: 10px; }
+  .sub { display: flex; gap: 26px; margin-top: 22px; border-bottom: 1px solid #e6e9f0; font-size: 14px; color: #56617c; }
+  .sub span { padding-bottom: 10px; }
+  .sub .on { color: #1c2333; font-weight: 600; border-bottom: 2px solid #2f6fe4; }
+  .card { margin-top: 20px; border: 1px solid #e0e4ee; border-radius: 10px; padding: 16px 18px; }
+  .line { height: 10px; border-radius: 5px; background: #e6eaf2; margin-top: 12px; }
+
+  .note { position: absolute; font-size: 15px; font-weight: 600; padding: 9px 14px; border-radius: 10px;
+          color: #fff; box-shadow: 0 6px 16px rgba(28, 52, 110, .25); white-space: nowrap; z-index: 2; }
+  #n1 { background: #2f6fe4; left: 560px; top: 112px; }
+  #n2 { background: #c2485a; left: 930px; top: 112px; }
+  svg { position: absolute; left: 0; top: 0; pointer-events: none; }
+</style>
+</head>
+<body>
+  <div class="head">
+    <img src="../extension/icons/128.png" alt="">
+    <div>
+      <h1>Tab Dedupe</h1>
+      <p>A link from another app opens the tab you already have.</p>
+    </div>
+  </div>
+
+  <div class="win" id="chat">
+    <div class="bar">
+      <i class="dot" style="background:#f26b5e"></i><i class="dot" style="background:#f5bd4f"></i><i class="dot" style="background:#5fc454"></i>
+      <span class="t">Chat</span>
+    </div>
+    <div class="chan"># build-team</div>
+    <div class="msg">
+      <div class="av" style="background:#7a5cd6">M</div>
+      <div><b>Mia</b><time>10:02</time><p>The cache test failed again on main.</p></div>
+    </div>
+    <div class="msg">
+      <div class="av" style="background:#d6845c">S</div>
+      <div><b>Sam</b><time>10:05</time><p>I have a fix. Can you take a look?</p>
+        <span class="link" id="link">example-org/build-tool/pull/214</span></div>
+    </div>
+    <div class="msg">
+      <div class="av" style="background:#7a5cd6">M</div>
+      <div><b>Mia</b><time>10:06</time><p>I have it open already. Looking now.</p></div>
+    </div>
+    <div class="compose">Message #build-team</div>
+  </div>
+
+  <div class="win" id="browser">
+    <div class="tabs">
+      <div class="dots"><i class="dot" style="background:#f26b5e"></i><i class="dot" style="background:#f5bd4f"></i><i class="dot" style="background:#5fc454"></i></div>
+      <div class="tab">Inbox</div>
+      <div class="tab on" id="tab">Fix flaky cache test #214</div>
+      <div class="tab">Build docs</div>
+      <div class="tab gone" id="gone">Fix flaky cache…</div>
+    </div>
+    <div class="url"><div>github.com/example-org/build-tool/pull/214</div></div>
+    <div class="page">
+      <div class="crumb">example-org / build-tool</div>
+      <h2>Fix flaky cache test <span>#214</span></h2>
+      <span class="state">Open</span><span class="meta">sam wants to merge 2 commits into main</span>
+      <div class="sub"><span class="on">Conversation</span><span>Commits</span><span>Checks</span><span>Files changed</span></div>
+      <div class="card">
+        <div class="line" style="width:92%; margin-top:0"></div>
+        <div class="line" style="width:78%"></div>
+        <div class="line" style="width:85%"></div>
+        <div class="line" style="width:40%"></div>
+      </div>
+      <div class="card">
+        <div class="line" style="width:70%; margin-top:0"></div>
+        <div class="line" style="width:88%"></div>
+        <div class="line" style="width:55%"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="note" id="n1">The open tab comes to the front</div>
+  <div class="note" id="n2">The duplicate tab closes</div>
+
+  <svg width="1280" height="800" id="svg">
+    <defs>
+      <marker id="a" viewBox="0 0 10 10" markerWidth="4.5" markerHeight="4.5" refX="8" refY="5" orient="auto">
+        <path d="M0,0 L10,5 L0,10 z" fill="#2f6fe4"/>
+      </marker>
+    </defs>
+    <path id="arrow" fill="none" stroke="#2f6fe4" stroke-width="3.5" stroke-linecap="round" marker-end="url(#a)"/>
+    <path id="s2" stroke="#c2485a" stroke-width="2.5"/>
+  </svg>
+  <script>
+    const r = id => document.getElementById(id).getBoundingClientRect();
+    const l = r('link'), t = r('tab'), g = r('gone');
+    const x1 = l.right + 6, y1 = l.top + l.height / 2, gx = 494, ay = 130, tx = t.left + t.width / 2;
+    document.getElementById('arrow').setAttribute('d',
+      `M${x1},${y1} H${gx - 14} Q${gx},${y1} ${gx},${y1 - 14} V${ay + 14} Q${gx},${ay} ${gx + 14},${ay} ` +
+      `H${tx - 14} Q${tx},${ay} ${tx},${ay + 14} V${t.top - 5}`);
+    const n2 = document.getElementById('n2'), gc = g.left + g.width / 2;
+    n2.style.left = Math.min(gc - n2.offsetWidth / 2, 1240 - n2.offsetWidth) + 'px';
+    document.getElementById('s2').setAttribute('d', `M${gc},${r('n2').bottom} L${gc},${g.top - 2}`);
+  </script>
+</body>
+</html>
