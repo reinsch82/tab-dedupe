@@ -119,7 +119,7 @@ not created this way is never closed.
    30 seconds.
 5. Incognito windows are left alone unless you allow the extension there; then they are matched
    only among themselves.
-6. Measured on macOS with Chrome only. Edge, Windows and Linux are untested.
+6. Measured on macOS, with Chrome 159 and Edge 159. Windows and Linux are untested.
 
 ## Development
 
@@ -138,6 +138,8 @@ No build step and no dependencies.
   the table above is built from, for your Chrome version. Each opens a Chrome window for about a
   minute; `verify.mjs` loads a few public GitHub pages. `node harness/verify-settings.mjs` checks
   the settings and the toolbar actions, and that the settings survive a restart of the browser.
+  To run them in another Chromium browser, set `CHROME` to its binary, such as
+  `/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge`.
 - `package.sh`: writes `dist/tab-dedupe-<version>.zip` for the Chrome Web Store.
 - `STORE.md`: the texts of the store listing.
 - `site/`: the web page. A push to `main` that changes it publishes it, through

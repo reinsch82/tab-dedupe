@@ -17,6 +17,9 @@ const WINDOW_MS = 30_000;
 /** New tabs opened from outside whose final URL is not known yet: tab id → end of the watch. */
 const watched = new Map();
 
+/** New tabs this extension is closing. They never count as the open tab of a page. */
+const closing = new Set();
+
 /** The settings, compiled. Stored settings that cannot be read count as none. */
 let config = read();
 
@@ -47,11 +50,18 @@ chrome.tabs.onUpdated.addListener(async (tabId, change, tab) => {
     return;
   }
   if (change.url) dedupe(tabId, change.url);
-  // The page has loaded: this tab is the page's tab from now on.
-  if (change.status === 'complete' && !isRedirector(tab.url, await config)) watched.delete(tabId);
+  if (change.status === 'complete' && !isRedirector(tab.url, await config)) {
+    // The page has loaded. A page from the cache can get here before the search for its open
+    // tab has ended, so search once more; after that this tab is the page's tab.
+    await dedupe(tabId, tab.url);
+    watched.delete(tabId);
+  }
 });
 
-chrome.tabs.onRemoved.addListener(tabId => watched.delete(tabId));
+chrome.tabs.onRemoved.addListener(tabId => {
+  watched.delete(tabId);
+  closing.delete(tabId);
+});
 
 async function dedupe(tabId, url) {
   const cfg = await config;
@@ -61,12 +71,13 @@ async function dedupe(tabId, url) {
     watched.delete(tabId);
     return;
   }
-  const tabs = await chrome.tabs.query({ windowType: 'normal' });
+  const tabs = (await chrome.tabs.query({ windowType: 'normal' })).filter(t => !closing.has(t.id));
   const newTab = tabs.find(t => t.id === tabId);
   if (!newTab || !watched.has(tabId)) return;
   const existing = findExisting(tabs, newTab, url, new Set(watched.keys()), cfg);
   if (!existing) return;
   watched.delete(tabId);
+  closing.add(tabId);
   const shown = existing.pendingUrl || existing.url;
   const target = navigation(shown, url, cfg);
   await chrome.tabs.update(existing.id, target ? { active: true, url: target } : { active: true });
@@ -80,7 +91,9 @@ async function dedupe(tabId, url) {
   }
   await chrome.windows.update(existing.windowId, { focused: true });
   await chrome.tabs.remove(tabId).catch(() => {}); // the user may have closed it already
-  last = { url, at: Date.now() };
+  const closed = { url, at: Date.now() };
+  last = closed;
+  setTimeout(() => { if (last === closed) last = null; }, WINDOW_MS);
 }
 
 /** Opens the last link in its own tab. A tab created in the background is never watched. */

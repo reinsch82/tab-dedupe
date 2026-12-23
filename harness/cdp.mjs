@@ -1,7 +1,8 @@
 // Drives a throwaway Chrome over the CDP pipe. No dependencies.
 import { spawn, spawnSync } from 'node:child_process';
 import http from 'node:http';
-export const CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
+// Set CHROME to the binary of another Chromium browser to run the harness there.
+export const CHROME = process.env.CHROME ?? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 export const sleep = ms => new Promise(r => setTimeout(r, ms));
 export function launch(profile, extra = []) {
   const child = spawn(CHROME, [`--user-data-dir=${profile}`, '--remote-debugging-pipe', '--enable-unsafe-extension-debugging',
