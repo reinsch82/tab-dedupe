@@ -33,8 +33,8 @@ The texts to paste into the developer dashboard. Upload the zip that `./package.
 - **Screenshot** (1280×800 or 640×400, at least one): a browser window with one pull request tab,
   next to a chat app with a link to it. It is a picture of the page `store/screenshot.html`.
   To make it again, edit the page and run `./store/screenshot.sh`, which needs Google Chrome and
-  writes `dist/tab-dedupe-screenshot-1280x800.png`. For another Chromium browser, set `CHROME` to
-  its binary.
+  writes `dist/tab-dedupe-screenshot-1280x800.png` and the web page's copy, `site/screenshot.png`.
+  For another Chromium browser, set `CHROME` to its binary.
 
 ## Privacy practices
 

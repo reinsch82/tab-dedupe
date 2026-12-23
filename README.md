@@ -10,6 +10,8 @@ Tab" always gets its own tab, so that is the way to open a second copy on purpos
 It needs one permission, `tabs`, makes no network request and stores nothing. See
 [PRIVACY.md](PRIVACY.md).
 
+Web page: https://reinsch82.github.io/tab-dedupe/
+
 ## Install
 
 From the Chrome Web Store, in Chrome or Edge: open [Tab Dedupe](https://chromewebstore.google.com/detail/tab-dedupe/bnnidndgpgiciakmdcfgefinljbjpigb) and click
@@ -101,6 +103,8 @@ No build step and no dependencies.
   minute; `verify.mjs` loads a few public GitHub pages.
 - `package.sh`: writes `dist/tab-dedupe-<version>.zip` for the Chrome Web Store.
 - `STORE.md`: the texts of the store listing.
+- `site/`: the web page. A push to `main` that changes it publishes it, through
+  `.github/workflows/pages.yml`. To preview, open `site/index.html` in a browser.
 
 To add an exception, add the host to `EXCEPTIONS` in `extension/urls.mjs`; a host covers its
 subdomains. A link wrapper that redirects to the real page goes in `REDIRECTORS`.

@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tab Dedupe: a link from another app opens the tab you already have</title>
+<meta name="description" content="A browser extension for Chrome and Edge. Click a link in Slack, your mail or a terminal, and the browser goes to the tab that already shows the page.">
+<meta property="og:title" content="Tab Dedupe">
+<meta property="og:description" content="A link from another app opens the tab you already have.">
+<meta property="og:image" content="https://reinsch82.github.io/tab-dedupe/screenshot.png">
+<meta property="og:type" content="website">
+<link rel="icon" href="icon.png">
+<style>
+  :root {
+    --bg: #f6f8fd; --card: #ffffff; --text: #1c2333; --soft: #4a5672; --line: #dde3ef;
+    --accent: #2f6fe4; --accent-text: #ffffff; --chip: #e8f0fe; --chip-text: #1a4fb8;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #10141d; --card: #181e2b; --text: #e8ecf5; --soft: #a3aec6; --line: #2a3346;
+      --accent: #5b8ff0; --accent-text: #0c1220; --chip: #1e2b47; --chip-text: #a9c5ff;
+    }
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background: var(--bg); color: var(--text); line-height: 1.55; font-size: 17px;
+  }
+  a { color: var(--accent); }
+  .wrap { max-width: 960px; margin: 0 auto; padding: 0 24px; }
+  header { padding: 64px 0 40px; text-align: center; }
+  header img { width: 96px; height: 96px; }
+  h1 { font-size: clamp(38px, 7vw, 56px); letter-spacing: -1px; line-height: 1.1; margin-top: 16px; }
+  .lead { font-size: clamp(19px, 2.6vw, 23px); color: var(--soft); max-width: 640px; margin: 16px auto 0; }
+  .buttons { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-top: 28px; }
+  .btn {
+    display: inline-block; padding: 13px 22px; border-radius: 10px; font-weight: 600; font-size: 17px;
+    text-decoration: none; border: 2px solid var(--accent);
+  }
+  .btn.main { background: var(--accent); color: var(--accent-text); }
+  .btn.side { color: var(--accent); }
+  .under { color: var(--soft); font-size: 15px; margin-top: 14px; }
+  .shot { display: block; width: 100%; height: auto; border-radius: 14px; border: 1px solid var(--line);
+          box-shadow: 0 18px 48px rgba(28, 52, 110, .18); }
+  section { padding: 44px 0 0; }
+  h2 { font-size: 28px; letter-spacing: -.3px; margin-bottom: 18px; }
+  .grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 22px; }
+  .card h3 { font-size: 18px; margin-bottom: 6px; }
+  .card p { color: var(--soft); font-size: 16px; }
+  .num {
+    display: inline-flex; width: 30px; height: 30px; border-radius: 50%; background: var(--accent);
+    color: var(--accent-text); font-weight: 700; align-items: center; justify-content: center;
+    margin-bottom: 10px; font-size: 15px;
+  }
+  code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .88em;
+    background: var(--chip); color: var(--chip-text); padding: 2px 6px; border-radius: 6px;
+    overflow-wrap: anywhere;
+  }
+  .urls { list-style: none; margin-top: 10px; }
+  .urls li { margin-top: 6px; }
+  ol.plain, ul.plain { padding-left: 22px; color: var(--soft); }
+  ol.plain li, ul.plain li { margin-top: 8px; }
+  ol.plain b, ul.plain b { color: var(--text); }
+  footer { margin-top: 56px; padding: 28px 0 48px; border-top: 1px solid var(--line); color: var(--soft);
+           font-size: 15px; text-align: center; }
+  footer a { margin: 0 8px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <img src="icon.png" alt="">
+    <h1>Tab Dedupe</h1>
+    <p class="lead">Click a link in Slack, your mail or a terminal, and the browser goes to the tab
+      that already shows the page.</p>
+    <div class="buttons">
+      <a class="btn main" href="https://chromewebstore.google.com/detail/tab-dedupe/bnnidndgpgiciakmdcfgefinljbjpigb">Get it from the Chrome Web Store</a>
+      <a class="btn side" href="https://github.com/reinsch82/tab-dedupe">Source on GitHub</a>
+    </div>
+    <p class="under">Free and open source, for Chrome and Edge. No settings, no account.</p>
+  </header>
+
+  <img class="shot" src="screenshot.png" width="1280" height="800"
+       alt="A chat app with a link to a pull request, next to a browser. The tab that already shows the pull request comes to the front and the duplicate tab closes.">
+
+  <section>
+    <h2>How it works</h2>
+    <div class="grid">
+      <div class="card"><span class="num">1</span><h3>You click a link in another app</h3>
+        <p>A chat message, a mail, a terminal, a notification. The browser opens a new tab for it.</p></div>
+      <div class="card"><span class="num">2</span><h3>Tab Dedupe looks for the page</h3>
+        <p>It compares the new tab's address with the addresses of your open tabs, in every window.</p></div>
+      <div class="card"><span class="num">3</span><h3>The open tab comes to the front</h3>
+        <p>Its window gets the focus and the new tab closes. Your tab count stays the same.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Which pages count as the same</h2>
+    <div class="grid">
+      <div class="card"><h3>GitHub pull requests and issues</h3>
+        <p>One pull request is one page, whatever sub-page, query or comment the link points at.</p>
+        <ul class="urls">
+          <li><code>…/pull/214</code></li>
+          <li><code>…/pull/214/files</code></li>
+          <li><code>…/pull/214#issuecomment-…</code></li>
+        </ul>
+        <p style="margin-top:10px">A link to a comment takes the open tab to that comment.</p></div>
+      <div class="card"><h3>HTML files on disk</h3>
+        <p>One file is one page, such as a report that a script writes. The tab loads the file
+          again, so you see the newest version.</p></div>
+      <div class="card"><h3>Every other page</h3>
+        <p>Two addresses are the same page when they match up to the <code>#</code> part.</p></div>
+      <div class="card"><h3>Left alone</h3>
+        <p>Google Docs and Google Meet, where several tabs of one address are normal, and browser
+          pages such as <code>chrome://</code>.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>A second copy when you want one</h2>
+    <div class="card">
+      <p>Links you open inside the browser always get their own tab: Cmd-click, Ctrl-click,
+        middle-click and "Open Link in New Tab". Duplicating a tab and reopening a closed tab work
+        as before.</p>
+    </div>
+  </section>
+
+  <section>
+    <h2>Privacy</h2>
+    <div class="grid">
+      <div class="card"><h3>One permission</h3>
+        <p><code>tabs</code>, to read the addresses of your open tabs. The browser words it as
+          "Read your browsing history".</p></div>
+      <div class="card"><h3>Keeps nothing</h3>
+        <p>It uses no storage. The ids of new tabs it is watching live in memory for at most 15
+          seconds.</p></div>
+      <div class="card"><h3>Sends nothing</h3>
+        <p>It makes no network request, injects no script into pages and has no analytics. This
+          page loads nothing from other sites either.</p></div>
+    </div>
+    <p class="under">The whole extension is three files, about 200 lines. Read the
+      <a href="https://github.com/reinsch82/tab-dedupe/blob/main/PRIVACY.md">privacy policy</a> or the
+      <a href="https://github.com/reinsch82/tab-dedupe/tree/main/extension">code</a>.</p>
+  </section>
+
+  <section>
+    <h2>Install</h2>
+    <div class="card">
+      <ol class="plain">
+        <li><b>From the store:</b> open the
+          <a href="https://chromewebstore.google.com/detail/tab-dedupe/bnnidndgpgiciakmdcfgefinljbjpigb">Chrome Web Store listing</a>
+          in Chrome or Edge and add the extension.</li>
+        <li><b>From source:</b> clone the
+          <a href="https://github.com/reinsch82/tab-dedupe">repository</a>, open
+          <code>chrome://extensions</code>, turn on "Developer mode", click "Load unpacked" and
+          choose the <code>extension</code> folder.</li>
+        <li><b>Try it:</b> open a GitHub pull request, switch to another tab, then open the same
+          pull request from a terminal or a chat app.</li>
+      </ol>
+    </div>
+  </section>
+
+  <section>
+    <h2>Good to know</h2>
+    <div class="card">
+      <ol class="plain">
+        <li>When a link points at another sub-page of a pull request, the open tab loads it. Text
+          you typed into a form on that tab, such as a half-written comment, is lost.</li>
+        <li>Cmd-Shift-click, and a tab that another extension opens in front, look like a link from
+          another app and are deduped too.</li>
+        <li>Incognito windows are left alone unless you allow the extension there.</li>
+        <li>Measured with Chrome on macOS. The
+          <a href="https://github.com/reinsch82/tab-dedupe#how-it-tells-where-a-tab-came-from">README</a>
+          shows how it tells where a tab came from.</li>
+      </ol>
+    </div>
+  </section>
+
+  <section>
+    <h2>For administrators</h2>
+    <div class="card">
+      <ul class="plain">
+        <li><b>Extension ID:</b> <code>bnnidndgpgiciakmdcfgefinljbjpigb</code>, the same for every version.</li>
+        <li><b>Permissions:</b> <code>tabs</code> only. <code>ExtensionSettings</code> can pin that
+          with <code>blocked_permissions</code>, so an update that asked for more would be disabled.</li>
+        <li><b>Source of each version:</b> the tag <code>v&lt;version&gt;</code> in the repository.</li>
+      </ul>
+    </div>
+  </section>
+
+  <footer>
+    <a href="https://github.com/reinsch82/tab-dedupe">GitHub</a>
+    <a href="https://github.com/reinsch82/tab-dedupe/issues">Report a problem</a>
+    <a href="https://github.com/reinsch82/tab-dedupe/blob/main/PRIVACY.md">Privacy</a>
+    <a href="https://github.com/reinsch82/tab-dedupe/blob/main/LICENSE">MIT license</a>
+  </footer>
+
+</div>
+</body>
+</html>
