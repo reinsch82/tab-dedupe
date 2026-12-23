@@ -1,5 +1,7 @@
 # Chrome Web Store listing
 
+The listing is at https://chromewebstore.google.com/detail/tab-dedupe/bnnidndgpgiciakmdcfgefinljbjpigb.
+
 The texts to paste into the developer dashboard. Upload the zip that `./package.sh` writes.
 
 ## Store listing
@@ -28,8 +30,8 @@ The texts to paste into the developer dashboard. Upload the zip that `./package.
 ## Graphics
 
 - **Icon:** `extension/icons/128.png`.
-- **Screenshot** (1280×800 or 640×400, at least one): still to make. Suggestion: a browser window
-  with one pull request tab, next to a chat app with a link to it.
+- **Screenshot** (1280×800 or 640×400, at least one): a browser window with one pull request tab,
+  next to a chat app with a link to it.
 
 ## Privacy practices
 
@@ -52,7 +54,7 @@ The texts to paste into the developer dashboard. Upload the zip that `./package.
 
 ## For an administrator who allowlists it
 
-- Extension ID: shown in the dashboard after the first upload; the same for every version.
+- Extension ID: `bnnidndgpgiciakmdcfgefinljbjpigb`, the same for every version.
 - Permissions: `tabs` only. `ExtensionSettings` can pin that with `blocked_permissions`, so an
   update that asked for more would be disabled.
 - Source of each version: the tag `v<version>` in this repository.

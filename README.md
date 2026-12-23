@@ -12,6 +12,9 @@ It needs one permission, `tabs`, makes no network request and stores nothing. Se
 
 ## Install
 
+From the Chrome Web Store, in Chrome or Edge: open [Tab Dedupe](https://chromewebstore.google.com/detail/tab-dedupe/bnnidndgpgiciakmdcfgefinljbjpigb) and click
+"Add to Chrome". Edge asks once to allow extensions from other stores.
+
 From source:
 
 1. Clone this repository.
