@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Tab Dedupe</title>
+<link rel="stylesheet" href="pages.css">
+<style>
+  body { width: 300px; }
+  main { padding: 12px; display: grid; gap: 8px; }
+  button { width: 100%; text-align: left; }
+  p { margin: 0; font-size: 12.5px; overflow-wrap: anywhere; }
+</style>
+</head>
+<body>
+<main>
+  <button id="through"></button>
+  <button id="last">Open the last link in its own tab</button>
+  <p id="note"></p>
+  <button id="settings">Settings</button>
+</main>
+<script type="module" src="popup.js"></script>
+</body>
+</html>

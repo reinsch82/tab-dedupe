@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Tab Dedupe settings</title>
+<link rel="icon" href="icons/48.png">
+<link rel="stylesheet" href="pages.css">
+</head>
+<body>
+<main>
+  <h1>Tab Dedupe settings</h1>
+  <p>The settings stay on this machine. Changes apply when you save.</p>
+
+  <section>
+    <h2>Same-page rules</h2>
+    <p>A rule says which part of an address names the page. Two addresses that a rule gives the
+      same name are one page, whatever follows. The first rule that matches an address wins.
+      An address that no rule matches is its own page, up to the <code>#</code> part.</p>
+    <ul>
+      <li>A pattern is the address without <code>https://</code>, such as
+        <code>jira.example.com/browse/*</code>.</li>
+      <li><code>*</code> stands for any text without a slash, <code>**</code> for any text.</li>
+      <li>With "Regular expression", the pattern is matched against
+        <code>host/path?query</code>. Its capture groups name the page, or the whole match when
+        it has none. Keep it simple: a slow expression delays every link.</li>
+    </ul>
+    <div id="rules"></div>
+    <div class="bar"><button id="add">Add a rule</button></div>
+  </section>
+
+  <section>
+    <h2>Try an address</h2>
+    <p>Shows what the rules above make of an address, before you save.</p>
+    <input type="text" class="mono" id="try" placeholder="https://github.com/owner/repo/pull/1/files" spellcheck="false">
+    <p id="tried" style="margin:8px 0 0"></p>
+  </section>
+
+  <section>
+    <h2>Sites to leave alone</h2>
+    <p>One per line. A host, such as <code>docs.google.com</code>, covers its subdomains. An
+      entry with a path, such as <code>example.com/live/*</code>, is a pattern like the ones
+      above.</p>
+    <textarea id="exceptions" rows="4" spellcheck="false"></textarea>
+  </section>
+
+  <section>
+    <h2>Link wrappers</h2>
+    <p>Hosts that pass a link on to the real page, such as a chat app's or a mail scanner's
+      redirect. The extension waits for the page behind them. One host per line.</p>
+    <textarea id="wrappers" rows="3" spellcheck="false"></textarea>
+  </section>
+
+  <div class="bar save">
+    <button class="main" id="save">Save</button>
+    <button id="reset">Reset to the defaults</button>
+    <span id="status" role="status"></span>
+  </div>
+
+  <section>
+    <h2>Shortcuts</h2>
+    <p>The toolbar button has two actions: "Let the next link open its own tab" and "Open the
+      last link in its own tab". Each can have a keyboard shortcut.</p>
+    <button id="shortcuts">Set shortcuts</button>
+  </section>
+
+  <section>
+    <h2>Export and import</h2>
+    <p>The saved settings as text, to keep or to carry to another machine.</p>
+    <textarea id="transfer" rows="6" spellcheck="false"></textarea>
+    <div class="bar">
+      <button id="export">Export</button>
+      <button id="import">Import and save</button>
+    </div>
+  </section>
+</main>
+<script type="module" src="options.js"></script>
+</body>
+</html>

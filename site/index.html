@@ -80,7 +80,7 @@
       <a class="btn main" href="https://chromewebstore.google.com/detail/tab-dedupe/bnnidndgpgiciakmdcfgefinljbjpigb">Get it from the Chrome Web Store</a>
       <a class="btn side" href="https://github.com/reinsch82/tab-dedupe">Source on GitHub</a>
     </div>
-    <p class="under">Free and open source, for Chrome and Edge. No settings, no account.</p>
+    <p class="under">Free and open source, for Chrome and Edge. No account, one permission.</p>
   </header>
 
   <img class="shot" src="screenshot.png" width="1280" height="800"
@@ -125,7 +125,25 @@
     <div class="card">
       <p>Links you open inside the browser always get their own tab: Cmd-click, Ctrl-click,
         middle-click and "Open Link in New Tab". Duplicating a tab and reopening a closed tab work
-        as before.</p>
+        as before. For a link from another app, the toolbar button lets the next link open its own
+        tab, or opens the last link in its own tab.</p>
+    </div>
+  </section>
+
+  <section>
+    <h2>Rules of your own</h2>
+    <div class="grid">
+      <div class="card"><h3>A pattern per site</h3>
+        <p>Say which part of an address names the page:</p>
+        <ul class="urls"><li><code>jira.example.com/browse/*</code></li></ul>
+        <p style="margin-top:10px">Rules for GitLab and Jira are there to switch on. A regular
+          expression covers the rest.</p></div>
+      <div class="card"><h3>Load the link, or stay</h3>
+        <p>Per rule: the open tab loads a link to a sub-page or comment, or stays as it is, which
+          keeps a half-written comment safe.</p></div>
+      <div class="card"><h3>Sites to leave alone</h3>
+        <p>Your own list, and a list of link wrappers such as a mail scanner's redirect. Export
+          the settings as text to carry them to another machine.</p></div>
     </div>
   </section>
 
@@ -135,14 +153,14 @@
       <div class="card"><h3>One permission</h3>
         <p><code>tabs</code>, to read the addresses of your open tabs. The browser words it as
           "Read your browsing history".</p></div>
-      <div class="card"><h3>Keeps nothing</h3>
-        <p>It uses no storage. The ids of new tabs it is watching live in memory for at most 15
-          seconds.</p></div>
+      <div class="card"><h3>Keeps your settings only</h3>
+        <p>They stay on your machine. No address of a tab is stored. The ids of new tabs it is
+          watching live in memory for at most 15 seconds.</p></div>
       <div class="card"><h3>Sends nothing</h3>
         <p>It makes no network request, injects no script into pages and has no analytics. This
           page loads nothing from other sites either.</p></div>
     </div>
-    <p class="under">The whole extension is three files, about 200 lines. Read the
+    <p class="under">The whole extension is about 700 lines, with the settings page. Read the
       <a href="https://github.com/reinsch82/tab-dedupe/blob/main/PRIVACY.md">privacy policy</a> or the
       <a href="https://github.com/reinsch82/tab-dedupe/tree/main/extension">code</a>.</p>
   </section>
@@ -169,7 +187,8 @@
     <div class="card">
       <ol class="plain">
         <li>When a link points at another sub-page of a pull request, the open tab loads it. Text
-          you typed into a form on that tab, such as a half-written comment, is lost.</li>
+          you typed into a form on that tab, such as a half-written comment, is lost, unless the
+          rule says the tab stays as it is.</li>
         <li>Cmd-Shift-click, and a tab that another extension opens in front, look like a link from
           another app and are deduped too.</li>
         <li>Incognito windows are left alone unless you allow the extension there.</li>

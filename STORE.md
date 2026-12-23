@@ -23,9 +23,12 @@ The texts to paste into the developer dashboard. Upload the zip that `./package.
 > - Links you open inside the browser (Cmd-click, Ctrl-click, middle-click) always get their own
 >   tab, so you can still open a second copy on purpose.
 > - Google Docs and Google Meet are left alone.
+> - On the settings page you can add rules of your own, for GitLab, Jira or any other site, as a
+>   simple pattern or a regular expression, and list sites to leave alone.
+> - The toolbar button lets the next link open its own tab, or opens the last link in its own tab.
 >
-> No settings, no account, no data collection. The extension makes no network request and stores
-> nothing. It is open source: https://github.com/reinsch82/tab-dedupe
+> No account, no data collection. The extension makes no network request. The one thing it stores
+> is your settings, on your machine. It is open source: https://github.com/reinsch82/tab-dedupe
 
 ## Graphics
 
@@ -44,6 +47,7 @@ The texts to paste into the developer dashboard. Upload the zip that `./package.
   of the open tabs to find one that shows the same page, then activates that tab and closes the
   new one. Reading tab URLs needs the `tabs` permission. The URLs are compared in memory and are
   neither stored nor sent anywhere.
+- **Storage:** The settings are kept in the profile's IndexedDB, which needs no permission.
 - **Remote code:** No. All code is in the package.
 - **Data usage:** The extension collects no user data. Tick none of the data categories, and
   certify all three statements (no sale, no use beyond the single purpose, no use for

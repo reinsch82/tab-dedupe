@@ -7,8 +7,8 @@ the browser brings that tab and its window to the front and closes the new tab.
 A link you open within the browser with Cmd-click, Ctrl-click, middle-click or "Open Link in New
 Tab" always gets its own tab, so that is the way to open a second copy on purpose.
 
-It needs one permission, `tabs`, makes no network request and stores nothing. See
-[PRIVACY.md](PRIVACY.md).
+It needs one permission, `tabs`, and makes no network request. The one thing it stores is your
+settings, on your machine. See [PRIVACY.md](PRIVACY.md).
 
 Web page: https://reinsch82.github.io/tab-dedupe/
 
@@ -53,6 +53,35 @@ Where the open tab ends up:
 5. When several tabs show the page, the one with exactly the link's URL wins, then the one you
    used last.
 
+## Settings
+
+Right-click the toolbar button and choose "Options", or click the button and then "Settings".
+The settings stay on the machine; "Export and import" carries them to another one as text.
+
+1. **Same-page rules** say which part of an address names the page. Two addresses that a rule
+   gives the same name are one page, whatever follows. The first rule that matches wins.
+   - A pattern is the address without `https://`, such as `jira.example.com/browse/*`. `*` stands
+     for any text without a slash and `**` for any text. The pattern ends at the end of a path
+     segment, so `…/browse/AB-1` and `…/browse/AB-12` are two pages.
+   - With "Regular expression" ticked, the pattern is matched against `host/path?query`. Its
+     capture groups name the page, or the whole match when it has none.
+   - "Ignore case" makes `ABC-1` and `abc-1` one page.
+   - For a link that points further than the pattern, such as a sub-page or a comment, choose
+     whether the open tab loads it or stays as it is. "Stays as it is" keeps a half-written
+     comment safe.
+   - GitHub pull requests and issues come as a rule that is switched on. Rules for GitLab merge
+     requests, GitLab issues and Jira issues are there to switch on; change the host for a
+     server of your own.
+   - "Try an address" shows what the rules make of an address before you save.
+2. **Sites to leave alone:** a host covers its subdomains; an entry with a path is a pattern.
+3. **Link wrappers:** hosts that redirect to the real page, such as a mail scanner's.
+
+The toolbar button has two actions, and each can have a keyboard shortcut
+(`chrome://extensions/shortcuts`):
+
+1. **Let the next link open its own tab.** It waits 30 seconds for the link.
+2. **Open the last link in its own tab,** for 30 seconds after the extension closed its tab.
+
 ## How it tells where a tab came from
 
 The browser gives an extension no field for "opened by another app", and `openerTabId` is set for
@@ -79,11 +108,15 @@ not created this way is never closed.
 1. Cmd-Shift-click and a tab another extension opens in front with a URL look like a link from
    another app and are deduped too.
 2. Loading a new URL in the open tab drops text typed into a form on it, such as a half-written
-   comment, unless only the fragment changes.
-3. The lists of exceptions and link wrappers are fixed in `extension/urls.mjs`. A settings page
-   would need the `storage` permission; the extension does without it for now.
+   comment, unless only the fragment changes. A rule set to "the open tab stays as it is" avoids
+   that.
+3. The settings live in the browser profile's IndexedDB, which needs no permission. They stay on
+   one machine: syncing them, or setting them by policy, would need the `storage` permission.
+   A regular expression of your own runs on every link from another app, and a slow one delays
+   each of them.
 4. The browser stops the service worker after 30 seconds without events. If that happens while a
-   tab is under watch, the tab stays open.
+   tab is under watch, the tab stays open. The two toolbar actions live in memory, hence their
+   30 seconds.
 5. Incognito windows are left alone unless you allow the extension there; then they are matched
    only among themselves.
 6. Measured on macOS with Chrome only. Edge, Windows and Linux are untested.
@@ -93,21 +126,24 @@ not created this way is never closed.
 No build step and no dependencies.
 
 - `extension/manifest.json`: Manifest V3, a service worker, the `tabs` permission.
-- `extension/urls.mjs`: the rules, as pure functions.
+- `extension/urls.mjs`: the rules and the settings format with its defaults, as pure functions.
 - `extension/sw.js`: the service worker; applies the rules to `chrome.tabs` events.
-- `test/urls.test.mjs`: tests of the rules. Run `node --test`.
+- `extension/store.mjs`: reads and writes the settings, one record in IndexedDB.
+- `extension/options.*`, `extension/popup.*`, `extension/pages.css`: the settings page and the
+  toolbar popup.
+- `test/`: tests of the rules and of the settings. Run `node --test`.
 - `harness/`: runs the extension in a throwaway Chrome profile on macOS, over the DevTools pipe.
   `node harness/verify.mjs` checks what the extension does (links from outside, clicks within
   Chrome, redirects, a second window, GitHub links, files); `node harness/probe.mjs` prints what
   the table above is built from, for your Chrome version. Each opens a Chrome window for about a
-  minute; `verify.mjs` loads a few public GitHub pages.
+  minute; `verify.mjs` loads a few public GitHub pages. `node harness/verify-settings.mjs` checks
+  the settings and the toolbar actions, and that the settings survive a restart of the browser.
 - `package.sh`: writes `dist/tab-dedupe-<version>.zip` for the Chrome Web Store.
 - `STORE.md`: the texts of the store listing.
 - `site/`: the web page. A push to `main` that changes it publishes it, through
   `.github/workflows/pages.yml`. To preview, open `site/index.html` in a browser.
 
-To add an exception, add the host to `EXCEPTIONS` in `extension/urls.mjs`; a host covers its
-subdomains. A link wrapper that redirects to the real page goes in `REDIRECTORS`.
+The settings of a fresh install are `DEFAULTS` in `extension/urls.mjs`.
 
 ## License
 
